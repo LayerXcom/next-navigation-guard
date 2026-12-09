@@ -70,9 +70,6 @@ export function useInterceptLinkClicks({
 
       if (!link) return;
 
-      // Skip if already being processed
-      if (link.dataset.guardProcessing === 'true') return;
-
       const href = link.getAttribute('href');
       if (!href) return;
 
@@ -95,6 +92,15 @@ export function useInterceptLinkClicks({
 
       // Check if it's a middle click (open in new tab)
       if (e.button !== 0) return;
+
+      // Keep duplicate ordinary clicks suspended while confirmation is pending.
+      if (link.dataset.guardProcessing === 'true') {
+        e.preventDefault();
+        e.stopPropagation();
+        e.stopImmediatePropagation();
+        return;
+      }
+
 
       debug(`Intercepted link click to: ${href}`);
 
